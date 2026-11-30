@@ -30,8 +30,7 @@
   html { image-rendering: pixelated; }
   body {
     min-height: 100vh;
-    background: linear-gradient(var(--bg-top), var(--bg) 70%);
-    background-color: var(--bg);
+    background: #0b0620;
     color: var(--ink);
     font-family: "VT323", monospace;
     font-size: 22px;
@@ -43,7 +42,7 @@
     content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50;
     background: repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 2px, transparent 2px 4px);
   }
-  #stars { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+  #stars { display: none; }
   .star { position: absolute; width: 4px; height: 4px; background: rgba(255,255,255,.5); animation: blink 1.6s steps(2) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
 
@@ -66,7 +65,7 @@
     text-shadow: 3px 3px 0 var(--red-dark);
     transform: rotate(-2deg);
   }
-  .sub { color: var(--muted); margin-top: 22px; text-align: center; max-width: 480px; }
+  .sub { color: #d9d2f0; text-shadow: 2px 2px 0 var(--black); margin-top: 22px; text-align: center; max-width: 480px; }
   .blinky { animation: blink 1s steps(2) infinite; }
 
   /* ---------- Gauntlet ---------- */
@@ -157,7 +156,7 @@
   .spacer { height: 120px; flex: none; }
   .stage {
     margin-top: auto; width: 100vw; position: relative;
-    background: var(--floor);
+    background: rgba(12, 8, 34, .78);
     border-top: 6px solid var(--black);
     padding: 0 16px 20px;
   }
@@ -195,8 +194,8 @@
     opacity: 0; z-index: 60;
   }
   .toast.show { opacity: 1; }
-  /* Live space background (phone only) */
-  #space { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; display: none; image-rendering: pixelated; }
+  /* Live space background */
+  #space { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; image-rendering: pixelated; }
 
   /* ---------- Phone: minimal layout ---------- */
   .short { display: none; }
@@ -233,7 +232,6 @@
     .stage { border-top-width: 4px; padding: 0 8px 16px; background: rgba(12, 8, 34, .78); }
     .lineup { gap: 4px; transform: translateY(-58px); margin-bottom: -58px; }
     .hero canvas { width: 52px; }
-    #space { display: block; }
     .hero .label { display: none; }
     footer { font-size: 15px; margin-top: 14px; }
   }
@@ -523,11 +521,10 @@ for (let i = 0; i < 50; i++) {
   $("stars").appendChild(s);
 }
 
-/* ---------- Live space background (phone only) ---------- */
+/* ---------- Live space background ---------- */
 (function () {
   const sky = $("space");
   const ctx = sky.getContext("2d");
-  const phone = matchMedia("(max-width: 600px)");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const S = 3; // 1 canvas pixel = 3 screen pixels, for the chunky look
   let W = 0, H = 0, stars = [], raf = 0, last = 0, shoot = null, nextShoot = 2000;
@@ -602,7 +599,7 @@ for (let i = 0; i < 50; i++) {
     ctx.globalAlpha = 1;
 
     // Ringed planet
-    const px = W * .86, py = H * .62 + Math.sin(t * .0004) * 2, pr = Math.max(7, W * .07);
+    const px = W * .86, py = H * .62 + Math.sin(t * .0004) * 2, pr = Math.max(7, Math.min(W, H) * .07);
     ctx.save();
     ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fillStyle = "#6a3fd8"; ctx.fill(); ctx.clip();
     ctx.fillStyle = "#ff6fb5"; ctx.fillRect(px - pr, py - pr * .35, pr * 2, pr * .3);
@@ -650,12 +647,10 @@ for (let i = 0; i < 50; i++) {
 
   function update() {
     cancelAnimationFrame(raf); raf = 0; last = 0;
-    if (!phone.matches) return;
     setup();
     if (still.matches) draw(5000, 0); else raf = requestAnimationFrame(frame);
   }
   addEventListener("resize", update);
-  phone.addEventListener("change", update);
   still.addEventListener("change", update);
   update();
 })();
