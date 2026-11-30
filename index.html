@@ -69,17 +69,8 @@
   .sub { color: var(--muted); margin-top: 22px; text-align: center; max-width: 480px; }
   .blinky { animation: blink 1s steps(2) infinite; }
 
-  /* ---------- Portal + gauntlet ---------- */
+  /* ---------- Gauntlet ---------- */
   .arena { position: relative; margin: 46px 0 36px; display: grid; place-items: center; }
-  .portal {
-    position: absolute; width: 300px; height: 300px; border-radius: 50%;
-    border: 8px dotted #ffb020;
-    box-shadow: 0 0 0 6px rgba(255,140,30,.25), 0 0 40px 10px rgba(255,150,30,.35), inset 0 0 40px 10px rgba(255,150,30,.3);
-    animation: spin 4s steps(24) infinite;
-    opacity: .85;
-  }
-  .portal.inner { width: 250px; height: 250px; border-width: 6px; border-color: #ffd36a; animation-direction: reverse; animation-duration: 3s; box-shadow: none; }
-  @keyframes spin { to { transform: rotate(360deg); } }
 
   .gauntlet {
     --px: 6px; position: relative;
@@ -163,8 +154,9 @@
   .actions button { font-size: 11px; }
 
   /* ---------- Hero lineup stage ---------- */
+  .spacer { height: 120px; flex: none; }
   .stage {
-    margin-top: 60px; width: 100vw; position: relative;
+    margin-top: auto; width: 100vw; position: relative;
     background: var(--floor);
     border-top: 6px solid var(--black);
     padding: 0 16px 20px;
@@ -203,11 +195,42 @@
     opacity: 0; z-index: 60;
   }
   .toast.show { opacity: 1; }
-  @media (max-width: 420px) {
-    .gauntlet { grid-template-columns: repeat(3, 42px); gap: 14px; padding: 18px; }
-    .stone { width: 42px; height: 42px; }
-    .portal { width: 240px; height: 240px; } .portal.inner { width: 200px; height: 200px; }
-    .hero .label { font-size: 6px; }
+  /* ---------- Phone: minimal layout ---------- */
+  .short { display: none; }
+  @media (max-width: 600px) {
+    body { padding: 28px 16px 0; font-size: 20px; background: var(--bg); }
+    body::after, #stars, .title .tag, .long, .result .issue { display: none; }
+    .short { display: inline; }
+
+    .title h1 { transform: none; font-size: 1rem; padding: 12px 14px 10px; box-shadow: 0 -4px 0 0 var(--black), 0 4px 0 0 var(--black), -4px 0 0 0 var(--black), 4px 0 0 0 var(--black), inset 0 -4px 0 0 var(--red-dark); }
+    .sub { margin-top: 18px; font-size: 20px; }
+
+    .arena { margin: 28px 0; }
+    .gauntlet { grid-template-columns: repeat(3, 40px); gap: 14px; padding: 16px 18px; }
+    .stone { width: 40px; height: 40px; }
+    .burst { width: 170px; height: 170px; font-size: 18px; }
+
+    form { flex-direction: column; gap: 16px; max-width: 320px; }
+    input { flex: none; width: 100%; font-size: 24px; text-align: center; }
+    #go { width: 100%; }
+
+    .result { margin-top: 28px; padding: 20px 16px; box-shadow: 0 -4px 0 0 var(--black), 0 4px 0 0 var(--black), -4px 0 0 0 var(--black), 4px 0 0 0 var(--black); }
+    .result .big-stone { width: 52px; height: 52px; margin-top: 0; }
+    .result h2 { font-size: 15px; }
+    .result .fortune { font-size: 23px; }
+    .stats { grid-template-columns: 1fr; gap: 0; background: var(--black); padding: 4px 12px; }
+    .stats div { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0; background: none; font-size: 18px; }
+    .stats div + div { border-top: 2px dashed #2f3240; }
+    .stats b { display: inline; font-size: 20px; }
+    .actions { gap: 14px; }
+    .actions button { flex: 1; padding: 12px 8px; }
+
+    .spacer { height: 96px; }
+    .stage { border-top-width: 4px; padding-bottom: 16px; }
+    .lineup { gap: 10px; transform: translateY(-46px); margin-bottom: -46px; }
+    .hero canvas { width: 40px; }
+    .hero .label { display: none; }
+    footer { font-size: 15px; margin-top: 14px; }
   }
 </style>
 </head>
@@ -219,11 +242,9 @@
   <span class="tag">★ 8-BIT EDITION ★</span>
   <h1>YOUR INFINITY<br>STONE TODAY</h1>
 </header>
-<p class="sub">The universe picks one stone and one hero sidekick a day for you. Enter your name, player one<span class="blinky">_</span></p>
+<p class="sub"><span class="long">The universe picks one stone and one hero sidekick a day for you. Enter your name, player one</span><span class="short">Enter your name. Snap. Meet your stone</span><span class="blinky">_</span></p>
 
 <div class="arena">
-  <div class="portal"></div>
-  <div class="portal inner"></div>
   <div class="gauntlet" id="gauntlet"></div>
   <div class="burst" id="burst">SNAP!</div>
 </div>
@@ -254,6 +275,7 @@
   </div>
 </div>
 
+<div class="spacer"></div>
 <section class="stage">
   <div class="lineup" id="lineup"></div>
   <footer>MADE FOR FUN BY A FAN · NOT AFFILIATED WITH MARVEL<br>NEW STONE EVERY DAY · TAP A HERO</footer>
