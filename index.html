@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Infinity Stone Today</title>
+<meta name="description" content="Find out which Infinity Stone rules your day. 8-bit hero edition.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><path fill='%23e23636' d='M0 0h8v8h-8z'/><path fill='%23fff' d='M2 2h1v4h-1zM5 2h1v4h-1zM3 3h2v1h-2z'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-top: #5b5f6b;
+    --bg: #3d404a;
+    --floor: #2c4650;
+    --panel: #1d1f27;
+    --ink: #fff7e2;
+    --muted: #b5b9c8;
+    --black: #0b0b10;
+    --red: #e23636;
+    --red-dark: #8f1c1c;
+    --gold: #f7b928;
+    --gold-dark: #a8650c;
+    --px: 4px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { image-rendering: pixelated; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(var(--bg-top), var(--bg) 70%);
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: "VT323", monospace;
+    font-size: 22px;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 32px 16px 0;
+    overflow-x: hidden;
+  }
+  body::after { /* CRT scanlines */
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 2px, transparent 2px 4px);
+  }
+  #stars { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+  .star { position: absolute; width: 4px; height: 4px; background: rgba(255,255,255,.5); animation: blink 1.6s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ---------- Comic title ---------- */
+  .title { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .title .tag {
+    font-family: "Press Start 2P", monospace; font-size: 11px; letter-spacing: 2px;
+    color: var(--gold);
+  }
+  .title h1 {
+    font-family: "Press Start 2P", monospace;
+    font-size: clamp(1.05rem, 5vw, 1.9rem);
+    line-height: 1.4; text-align: center;
+    background: var(--red); color: #fff;
+    padding: 14px 18px 12px;
+    box-shadow:
+      0 -6px 0 0 var(--black), 0 6px 0 0 var(--black), -6px 0 0 0 var(--black), 6px 0 0 0 var(--black),
+      inset 0 -6px 0 0 var(--red-dark), inset 0 4px 0 0 #ff7070,
+      10px 10px 0 0 rgba(0,0,0,.35);
+    text-shadow: 3px 3px 0 var(--red-dark);
+    transform: rotate(-2deg);
+  }
+  .sub { color: var(--muted); margin-top: 22px; text-align: center; max-width: 480px; }
+  .blinky { animation: blink 1s steps(2) infinite; }
+
+  /* ---------- Portal + gauntlet ---------- */
+  .arena { position: relative; margin: 46px 0 36px; display: grid; place-items: center; }
+  .portal {
+    position: absolute; width: 300px; height: 300px; border-radius: 50%;
+    border: 8px dotted #ffb020;
+    box-shadow: 0 0 0 6px rgba(255,140,30,.25), 0 0 40px 10px rgba(255,150,30,.35), inset 0 0 40px 10px rgba(255,150,30,.3);
+    animation: spin 4s steps(24) infinite;
+    opacity: .85;
+  }
+  .portal.inner { width: 250px; height: 250px; border-width: 6px; border-color: #ffd36a; animation-direction: reverse; animation-duration: 3s; box-shadow: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .gauntlet {
+    --px: 6px; position: relative;
+    display: grid; grid-template-columns: repeat(3, 52px); gap: 18px;
+    padding: 22px 26px;
+    background: var(--gold);
+    box-shadow:
+      0 -6px 0 0 var(--black), 0 6px 0 0 var(--black), -6px 0 0 0 var(--black), 6px 0 0 0 var(--black),
+      inset 0 -8px 0 0 var(--gold-dark), inset 0 6px 0 0 #ffe08a;
+  }
+  .stone {
+    width: 52px; height: 52px; position: relative;
+    background: var(--c);
+    clip-path: polygon(25% 0, 75% 0, 75% 12.5%, 87.5% 12.5%, 87.5% 25%, 100% 25%, 100% 50%, 87.5% 50%, 87.5% 62.5%, 75% 62.5%, 75% 75%, 62.5% 75%, 62.5% 87.5%, 50% 87.5%, 50% 100%, 50% 87.5%, 37.5% 87.5%, 37.5% 75%, 25% 75%, 25% 62.5%, 12.5% 62.5%, 12.5% 50%, 0 50%, 0 25%, 12.5% 25%, 12.5% 12.5%, 25% 12.5%);
+    opacity: .45; transition: opacity .1s steps(2), transform .1s steps(2);
+  }
+  .stone::before { content: ""; position: absolute; left: 25%; top: 12.5%; width: 12.5%; height: 12.5%; background: #fff; box-shadow: 6px 0 0 0 rgba(255,255,255,.5), 0 6px 0 0 rgba(255,255,255,.5); }
+  .stone::after { content: ""; position: absolute; left: 50%; top: 50%; width: 37.5%; height: 12.5%; background: rgba(0,0,0,.3); }
+  .stone.lit { opacity: 1; transform: scale(1.2); }
+  .stone.dim { opacity: .15; }
+
+  /* ---------- SNAP burst ---------- */
+  .burst {
+    position: absolute; width: 230px; height: 230px; z-index: 5;
+    background: #ffe14a;
+    clip-path: polygon(50% 0, 60% 30%, 90% 10%, 72% 40%, 100% 50%, 72% 60%, 90% 90%, 60% 70%, 50% 100%, 40% 70%, 10% 90%, 28% 60%, 0 50%, 28% 40%, 10% 10%, 40% 30%);
+    display: grid; place-items: center;
+    font-family: "Press Start 2P", monospace; font-size: 26px; color: var(--red);
+    text-shadow: 3px 3px 0 var(--black);
+    transform: scale(0); pointer-events: none;
+  }
+  .burst.go { animation: burst .8s steps(6) forwards; }
+  @keyframes burst { 0% { transform: scale(0) rotate(-10deg); } 30% { transform: scale(1.15) rotate(4deg); } 80% { transform: scale(1) rotate(0); opacity: 1; } 100% { transform: scale(1.1); opacity: 0; } }
+  .flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 40; }
+  .flash.go { animation: flash .35s steps(3); }
+  @keyframes flash { 0% { opacity: .8; } 100% { opacity: 0; } }
+
+  /* ---------- Form ---------- */
+  form { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 440px; }
+  input {
+    flex: 1 1 200px; padding: 12px 14px; border: none;
+    background: var(--black); color: var(--gold);
+    font-family: "VT323", monospace; font-size: 26px; outline: none;
+    box-shadow: 0 -4px 0 0 var(--muted), 0 4px 0 0 var(--muted), -4px 0 0 0 var(--muted), 4px 0 0 0 var(--muted);
+  }
+  input::placeholder { color: #5d6070; }
+  input:focus { box-shadow: 0 -4px 0 0 var(--gold), 0 4px 0 0 var(--gold), -4px 0 0 0 var(--gold), 4px 0 0 0 var(--gold); }
+  button {
+    font-family: "Press Start 2P", monospace; font-size: 14px;
+    padding: 14px 18px; border: none; cursor: pointer;
+    background: var(--red); color: #fff;
+    box-shadow:
+      0 -4px 0 0 var(--black), 0 4px 0 0 var(--black), -4px 0 0 0 var(--black), 4px 0 0 0 var(--black),
+      inset -4px -4px 0 0 var(--red-dark), inset 4px 4px 0 0 #ff7070;
+  }
+  button:hover { filter: brightness(1.1); }
+  button:active { transform: translateY(4px); box-shadow: 0 -4px 0 0 var(--black), 0 4px 0 0 var(--black), -4px 0 0 0 var(--black), 4px 0 0 0 var(--black), inset 4px 4px 0 0 var(--red-dark); }
+  button:disabled { opacity: .6; cursor: wait; }
+  button.ghost { background: #3a3d4a; box-shadow: 0 -4px 0 0 var(--black), 0 4px 0 0 var(--black), -4px 0 0 0 var(--black), 4px 0 0 0 var(--black), inset -4px -4px 0 0 rgba(0,0,0,.35), inset 4px 4px 0 0 rgba(255,255,255,.12); }
+
+  /* ---------- Result card ---------- */
+  .result {
+    margin-top: 40px; width: 100%; max-width: 460px; padding: 24px 22px; text-align: center;
+    background: var(--panel); display: none; border-top: 8px solid var(--c);
+    box-shadow: 0 -4px 0 0 var(--black), 0 4px 0 0 var(--black), -4px 0 0 0 var(--black), 4px 0 0 0 var(--black), 10px 10px 0 0 rgba(0,0,0,.3);
+  }
+  .result.show { display: block; animation: drop .4s steps(4); }
+  @keyframes drop { from { transform: translateY(-24px); opacity: 0; } }
+  .result .issue { font-family: "Press Start 2P", monospace; font-size: 9px; color: var(--muted); }
+  .result .big-stone { width: 68px; height: 68px; margin: 14px auto 10px; opacity: 1; }
+  .result .date { color: var(--muted); }
+  .result h2 { font-family: "Press Start 2P", monospace; font-size: 18px; color: var(--c); margin: 10px 0 4px; text-shadow: 3px 3px 0 var(--black); }
+  .result .fortune { font-size: 26px; line-height: 1.15; margin: 14px 0 18px; }
+  .sidekick { display: flex; align-items: center; gap: 14px; background: #2a2d38; padding: 10px 12px; margin-bottom: 16px; text-align: left; }
+  .sidekick canvas { width: 48px; height: 54px; flex: none; }
+  .sidekick small { display: block; font-family: "Press Start 2P", monospace; font-size: 8px; color: var(--gold); margin-bottom: 4px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
+  .stats div { background: var(--black); padding: 8px 4px; color: var(--muted); font-size: 18px; }
+  .stats b { display: block; color: var(--ink); font-size: 22px; font-weight: normal; }
+  .actions { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+  .actions button { font-size: 11px; }
+
+  /* ---------- Hero lineup stage ---------- */
+  .stage {
+    margin-top: 60px; width: 100vw; position: relative;
+    background: var(--floor);
+    border-top: 6px solid var(--black);
+    padding: 0 16px 20px;
+  }
+  .lineup {
+    display: flex; justify-content: center; gap: clamp(6px, 3vw, 28px);
+    transform: translateY(-60px); margin-bottom: -60px;
+  }
+  .hero { position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+  .hero canvas { width: clamp(44px, 12vw, 64px); height: auto; animation: bob 1.2s steps(2) infinite; }
+  .hero:nth-child(2n) canvas { animation-delay: .6s; }
+  @keyframes bob { 50% { transform: translateY(-3px); } }
+  .hero .shadow { width: 70%; height: 8px; background: rgba(0,0,0,.45); margin-top: 2px; }
+  .hero .label { font-family: "Press Start 2P", monospace; font-size: 7px; color: var(--muted); margin-top: 8px; text-align: center; }
+  .hero.pick canvas { animation: jump .5s steps(4) 3; }
+  @keyframes jump { 50% { transform: translateY(-18px); } }
+  .hero.pick .label { color: var(--gold); }
+  .bubble {
+    position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%);
+    background: #fff; color: var(--black); white-space: nowrap;
+    font-family: "Press Start 2P", monospace; font-size: 8px; padding: 8px 8px;
+    box-shadow: 0 -3px 0 0 var(--black), 0 3px 0 0 var(--black), -3px 0 0 0 var(--black), 3px 0 0 0 var(--black);
+    display: none; z-index: 3;
+  }
+  .bubble::after { content: ""; position: absolute; top: 100%; left: 50%; width: 6px; height: 9px; background: #fff; box-shadow: 3px 0 0 0 var(--black), -3px 0 0 0 var(--black), 0 3px 0 0 var(--black); }
+  .hero.talk .bubble { display: block; }
+  .hero:first-child .bubble { left: 0; transform: none; }
+  .hero:last-child .bubble { left: auto; right: 0; transform: none; }
+
+  footer { color: var(--muted); font-size: 18px; text-align: center; margin-top: 26px; }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    font-family: "Press Start 2P", monospace; font-size: 10px;
+    background: var(--gold); color: var(--black); padding: 12px 14px;
+    box-shadow: 0 -4px 0 0 var(--black), 0 4px 0 0 var(--black), -4px 0 0 0 var(--black), 4px 0 0 0 var(--black);
+    opacity: 0; z-index: 60;
+  }
+  .toast.show { opacity: 1; }
+  @media (max-width: 420px) {
+    .gauntlet { grid-template-columns: repeat(3, 42px); gap: 14px; padding: 18px; }
+    .stone { width: 42px; height: 42px; }
+    .portal { width: 240px; height: 240px; } .portal.inner { width: 200px; height: 200px; }
+    .hero .label { font-size: 6px; }
+  }
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<div class="flash" id="flash"></div>
+
+<header class="title">
+  <span class="tag">★ 8-BIT EDITION ★</span>
+  <h1>YOUR INFINITY<br>STONE TODAY</h1>
+</header>
+<p class="sub">The universe picks one stone and one hero sidekick a day for you. Enter your name, player one<span class="blinky">_</span></p>
+
+<div class="arena">
+  <div class="portal"></div>
+  <div class="portal inner"></div>
+  <div class="gauntlet" id="gauntlet"></div>
+  <div class="burst" id="burst">SNAP!</div>
+</div>
+
+<form id="form">
+  <input id="name" placeholder="YOUR NAME" maxlength="20" required autocomplete="off">
+  <button id="go">SNAP!</button>
+</form>
+
+<div class="result" id="result">
+  <div class="issue">ISSUE #<span id="r-issue"></span> · DAILY FORTUNE</div>
+  <div class="stone big-stone" id="r-gem"></div>
+  <div class="date" id="r-date"></div>
+  <h2 id="r-stone"></h2>
+  <p class="fortune" id="r-fortune"></p>
+  <div class="sidekick">
+    <canvas id="r-hero" width="16" height="18"></canvas>
+    <div><small>SIDEKICK OF THE DAY</small><span id="r-hero-name"></span></div>
+  </div>
+  <div class="stats">
+    <div>POWER LVL<b id="r-power"></b></div>
+    <div>LUCKY SNACK<b id="r-snack"></b></div>
+    <div>AVOID<b id="r-avoid"></b></div>
+  </div>
+  <div class="actions">
+    <button id="share">SHARE</button>
+    <button class="ghost" id="again">NEXT PLAYER</button>
+  </div>
+</div>
+
+<section class="stage">
+  <div class="lineup" id="lineup"></div>
+  <footer>MADE FOR FUN BY A FAN · NOT AFFILIATED WITH MARVEL<br>NEW STONE EVERY DAY · TAP A HERO</footer>
+</section>
+<div class="toast" id="toast">COPIED! +100 XP</div>
+
+<script>
+/* ---------- Pixel sprites (16x18, drawn by hand) ---------- */
+const PAL = {
+  K: "#0b0b10", S: "#f2c094", B: "#2f5bc4", b: "#1c3478", W: "#f4f4f4", R: "#d42b2b",
+  Y: "#f7c531", C: "#7ff3ff", G: "#8a93a3", M: "#6c7380", N: "#6b4423", L: "#62b34a",
+  D: "#2a2230", P: "#6b3fa0", V: "#1f2f6e", O: "#ff9a2e"
+};
+const SPRITES = {
+  captain: [
+    "....KKKKKK......",
+    "...KBBBBBBK.....",
+    "..KBBBWWBBBK....",
+    "..KBBBBBBBBK....",
+    "..KBSSSSSSBK....",
+    "..KSSKSSKSSK....",
+    "..KSSSSSSSSK....",
+    "...KSSSSSSK.....",
+    "....KKKKKK......",
+    "..KKBBWWBBKKKKK.",
+    ".KBKRRRRRRKRRRRK",
+    ".KBKWWWWWWKRWWRK",
+    ".KBKRRRRRRKRBBRK",
+    "..KKBBBBBBKRRRRK",
+    "...KNNNNNNKKKKK.",
+    "...KBBBBBBK.....",
+    "...KBBKKBBK.....",
+    "...KNNKKNNK....."],
+  armor: [
+    "....KKKKKK......",
+    "...KRRRRRRK.....",
+    "..KRRRRRRRRK....",
+    "..KRYYYYYYRK....",
+    "..KRYYYYYYRK....",
+    "..KRCCYYCCRK....",
+    "..KRYYYYYYRK....",
+    "...KRYKKYRK.....",
+    "....KKKKKK......",
+    "..KKRRRRRRKK....",
+    ".KRKRRCCRRKRK...",
+    ".KRKRRCCRRKRK...",
+    ".KYKRRRRRRKYK...",
+    "..KKYYYYYYKK....",
+    "...KRRRRRRK.....",
+    "...KRRKKRRK.....",
+    "...KYYKKYYK.....",
+    "...OO...OO......"],
+  thunder: [
+    "...KKKKKKK......",
+    "..KYYYYYYYK.....",
+    "..KYYYYYYYYK....",
+    "..KYSSSSSSYK....",
+    ".KYSSKSSKSSYK...",
+    ".KYSSSSSSSSYK...",
+    ".KYNSSSSSSNYK...",
+    "..KYNNNNNNYK....",
+    "...KKKKKKKK.....",
+    "RRKGGGGGGKRRKKKK",
+    "RRKGKGGKGKRRKMMK",
+    "RRKGGGGGGKRRKMMK",
+    "RRKSKMMKSKRRKKKK",
+    "RR.KMMMMK.RR.KN.",
+    "RR.KMMMMK.RR.KN.",
+    "RR.KMKKMK.RR.KS.",
+    "R..KMK.KMK.R....",
+    "...KNK.KNK......"],
+  smasher: [
+    "....KKKKKK......",
+    "...KDDDDDDK.....",
+    "..KDDDDDDDDK....",
+    "..KDLLLLLLDK....",
+    "..KLLKLLKLLK....",
+    "..KLLLLLLLLK....",
+    "..KLLKKKKLLK....",
+    "...KLLLLLLK.....",
+    ".KKKKKKKKKKKK...",
+    "KLLLLLLLLLLLLK..",
+    "KLLKLLLLLLKLLK..",
+    "KLLKLLLLLLKLLK..",
+    "KLLKLLLLLLKLLK..",
+    "KLLKKLLLLKKLLK..",
+    ".KKKPPPPPPKKK...",
+    "...KPPPPPPK.....",
+    "...KLLKKLLK.....",
+    "..KLLLK.KLLLK..."],
+  spider: [
+    "....KKKKKK......",
+    "...KRRRRRRK.....",
+    "..KRRRRRRRRK....",
+    "..KRRRRRRRRK....",
+    "..KRWWRRWWRK....",
+    "..KRWWRRWWRK....",
+    "..KRRRRRRRRK....",
+    "...KRRRRRRK.....",
+    "....KKKKKK......",
+    "..KKRRKKRRKK....",
+    ".KBKRRKKRRKBK...",
+    ".KBKBRRRRBKBK...",
+    ".KRKBBRRBBKRK...",
+    "..KKBBBBBBKK....",
+    "...KBBBBBBK.....",
+    "...KRRKKRRK.....",
+    "...KRRKKRRK.....",
+    "...KRRKKRRK....."],
+  sorcerer: [
+    "....KKKKKK......",
+    "...KDDDDDDK.....",
+    "..KDDDDDDDDK....",
+    "..KDSSSSSSDK....",
+    "..KSSKSSKSSK....",
+    "..KSSSSSSSSK....",
+    "..KSDSSSSDSK....",
+    "...KSDDDDSK.....",
+    ".RRKKKKKKKKRR...",
+    "RRKVVVYYVVVKRR..",
+    "RRKVVVYYVVVKRR..",
+    "RRKVKVVVVKVKRR..",
+    "RRKSKVVVVKSKRR..",
+    "RR.KKNNNNKK.RR..",
+    "RR..KVVVVK..RR..",
+    "RR..KVVVVK..RR..",
+    "R...KVKKVK...R..",
+    "....KNK.KNK....."]
+};
+function drawSprite(canvas, rows) {
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, 16, 18);
+  rows.forEach((row, y) => {
+    row.padEnd(16, ".").slice(0, 16).split("").forEach((ch, x) => {
+      if (PAL[ch]) { ctx.fillStyle = PAL[ch]; ctx.fillRect(x, y, 1, 1); }
+    });
+  });
+}
+
+/* ---------- Data ---------- */
+// Each stone comes with a hero sidekick
+const STONES = [
+  { name: "SPACE STONE", color: "#3b8cff", hero: "thunder", heroName: "THE THUNDER GOD", quip: "BRING ME TACOS!", fortunes: [
+    "You will teleport directly from bed to couch. Efficient. Iconic.",
+    "Someone will invade your personal space today. Portal them away (politely).",
+    "You need space. Take it. Mute the group chat for one hour.",
+    "A door will open for you today. Probably literally. Say thank you.",
+    "Your vibe is intergalactic. Your room is also a black hole. Both true." ]},
+  { name: "MIND STONE", color: "#ffd93b", hero: "spider", heroName: "THE WEB KID", quip: "WITH GREAT SNACKS...", fortunes: [
+    "Big brain day. You will finally understand that one meme.",
+    "You can control minds today. Use it to pick where the group eats.",
+    "An idea hits you at 2 a.m. Write it down. It's either genius or nonsense.",
+    "You will win an argument with facts and a slightly smug face.",
+    "Your overthinking has evolved. It is now a superpower." ]},
+  { name: "REALITY STONE", color: "#ff3b4e", hero: "smasher", heroName: "THE BIG GREEN GUY", quip: "SMASH... GENTLY.", fortunes: [
+    "Reality is what you make it. Today you make it a nap.",
+    "Something you thought was real is actually a bit. Don't fall for it.",
+    "You will bend reality and convince yourself 5 more minutes is fine.",
+    "Your daydream today is more detailed than most movies. Respect.",
+    "A reality check is coming. Brace yourself (or don't, it's your reality)." ]},
+  { name: "POWER STONE", color: "#b04aff", hero: "armor", heroName: "THE TIN GENIUS", quip: "SUIT UP!", fortunes: [
+    "Unstoppable energy. You will open a stubborn jar on the first try.",
+    "Main character power. Walk slowly. Let the wind do its thing.",
+    "Your phone is at 100% and so are you. Rare alignment.",
+    "Too much power. Do not reply-all today, for everyone's safety.",
+    "You will carry all the grocery bags in one trip. Legendary." ]},
+  { name: "TIME STONE", color: "#2fd67a", hero: "sorcerer", heroName: "THE SORCERER", quip: "I SAW YOUR FUTURE. NICE.", fortunes: [
+    "You've seen 14,000,605 futures. In one of them you're on time. Not this one.",
+    "Time is a loop today. You will rewatch the same episode. No regrets.",
+    "Your 'quick five minutes' will last two hours. As foretold.",
+    "Someone from your past will text 'hey'. You have been warned.",
+    "Perfect timing today. You will arrive exactly when the food does." ]},
+  { name: "SOUL STONE", color: "#ff8c2e", hero: "captain", heroName: "THE CAPTAIN", quip: "I COULD NAP ALL DAY.", fortunes: [
+    "Your soul wants a snack and a hug. In that order.",
+    "Tell a friend you appreciate them. Mild cringe, maximum soul points.",
+    "Someone thinks about you fondly today. It's probably your pet.",
+    "A song will hit you right in the feelings. Let it.",
+    "You are the emotional support hero of the group. Nobody says it enough." ]},
+];
+const SNACKS = ["Shawarma", "Pop-Tarts", "Tacos", "Pizza", "Ice cream", "Waffles", "Fries", "Noodles", "Chocolate", "Popcorn"];
+const AVOIDS = ["Snapping", "Stairs", "Spoilers", "Mondays", "Wet socks", "Group calls", "Lego", "Pigeons", "Small talk", "Tuesdays"];
+const LINEUP = [3, 0, 2, 5, 1, 4]; // display order: armor, thunder, smasher, captain, spider, sorcerer
+
+function hash(str) {
+  let h = 2166136261;
+  for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+/* ---------- 8-bit sound ---------- */
+let audio;
+function blip(freq, dur = 0.06, type = "square") {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.06, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + dur);
+    o.connect(g).connect(audio.destination);
+    o.start(); o.stop(audio.currentTime + dur);
+  } catch {}
+}
+function fanfare() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => setTimeout(() => blip(f, 0.12), i * 100)); }
+
+/* ---------- Build page ---------- */
+const $ = id => document.getElementById(id);
+
+const stoneEls = STONES.map(s => {
+  const el = document.createElement("div");
+  el.className = "stone"; el.style.setProperty("--c", s.color); el.title = s.name;
+  $("gauntlet").appendChild(el); return el;
+});
+
+const heroEls = {};
+LINEUP.forEach(i => {
+  const s = STONES[i];
+  const wrap = document.createElement("div");
+  wrap.className = "hero";
+  wrap.innerHTML = `<div class="bubble">${s.quip}</div><canvas width="16" height="18"></canvas><div class="shadow"></div><div class="label">${s.heroName.replace("THE ", "")}</div>`;
+  drawSprite(wrap.querySelector("canvas"), SPRITES[s.hero]);
+  wrap.addEventListener("click", () => talk(i));
+  $("lineup").appendChild(wrap);
+  heroEls[i] = wrap;
+});
+
+let talkTimer;
+function talk(i) {
+  Object.values(heroEls).forEach(el => el.classList.remove("talk"));
+  heroEls[i].classList.add("talk");
+  blip(660, 0.05); setTimeout(() => blip(880, 0.05), 70);
+  clearTimeout(talkTimer);
+  talkTimer = setTimeout(() => heroEls[i].classList.remove("talk"), 2200);
+}
+
+for (let i = 0; i < 50; i++) {
+  const s = document.createElement("div"); s.className = "star";
+  s.style.left = Math.floor(Math.random() * 100) + "%"; s.style.top = Math.floor(Math.random() * 60) + "%";
+  s.style.animationDelay = (Math.random() * 1.6).toFixed(1) + "s";
+  $("stars").appendChild(s);
+}
+
+/* ---------- The snap ---------- */
+let lastShare = "";
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("name").value.trim();
+  if (!name) return;
+  const today = new Date();
+  const dateKey = today.getFullYear() + "-" + (today.getMonth() + 1) + "-" + today.getDate();
+  const h = hash(name.toLowerCase() + "|" + dateKey);
+  const idx = h % STONES.length;
+  const stone = STONES[idx];
+
+  $("go").disabled = true;
+  $("result").classList.remove("show");
+  stoneEls.forEach(el => el.classList.remove("lit", "dim"));
+  Object.values(heroEls).forEach(el => el.classList.remove("pick", "talk"));
+
+  const total = 12 + idx;
+  let step = 0;
+  const spin = () => {
+    stoneEls.forEach(el => el.classList.remove("lit"));
+    stoneEls[step % STONES.length].classList.add("lit");
+    blip(300 + (step % STONES.length) * 80, 0.04);
+    step++;
+    if (step <= total) setTimeout(spin, 60 + step * 14);
+    else reveal();
+  };
+  spin();
+
+  function reveal() {
+    $("flash").classList.remove("go"); void $("flash").offsetWidth; $("flash").classList.add("go");
+    $("burst").classList.remove("go"); void $("burst").offsetWidth; $("burst").classList.add("go");
+    fanfare();
+    stoneEls.forEach((el, i) => el.classList.toggle("dim", i !== idx));
+
+    const fortune = stone.fortunes[(h >>> 3) % stone.fortunes.length];
+    const power = 1000 + (h >>> 5) % 9001;
+    const snack = SNACKS[(h >>> 7) % SNACKS.length];
+    const avoid = AVOIDS[(h >>> 11) % AVOIDS.length];
+
+    const r = $("result");
+    r.style.setProperty("--c", stone.color);
+    $("r-gem").style.setProperty("--c", stone.color);
+    $("r-issue").textContent = (h % 900) + 100;
+    $("r-date").textContent = "> " + name.toUpperCase() + " · " + today.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }).toUpperCase();
+    $("r-stone").textContent = stone.name;
+    $("r-fortune").textContent = fortune;
+    drawSprite($("r-hero"), SPRITES[stone.hero]);
+    $("r-hero-name").textContent = stone.heroName + ': "' + stone.quip + '"';
+    $("r-power").textContent = power;
+    $("r-snack").textContent = snack;
+    $("r-avoid").textContent = avoid;
+    r.classList.add("show");
+    $("go").disabled = false;
+
+    heroEls[idx].classList.add("pick");
+    talk(idx);
+
+    lastShare = `💎 ${name}'s Infinity Stone today: ${stone.name}\n"${fortune}"\nSidekick: ${stone.heroName}\nPower level: ${power}\nFind yours: ${location.href}`;
+  }
+});
+
+$("share").addEventListener("click", async () => {
+  blip(880, 0.08);
+  try {
+    if (navigator.share) { await navigator.share({ text: lastShare }); return; }
+    await navigator.clipboard.writeText(lastShare);
+    $("toast").classList.add("show");
+    setTimeout(() => $("toast").classList.remove("show"), 2000);
+  } catch {}
+});
+
+$("again").addEventListener("click", () => {
+  blip(440, 0.06);
+  $("result").classList.remove("show");
+  stoneEls.forEach(el => el.classList.remove("lit", "dim"));
+  Object.values(heroEls).forEach(el => el.classList.remove("pick", "talk"));
+  $("name").value = ""; $("name").focus();
+});
+</script>
+</body>
+</html>
